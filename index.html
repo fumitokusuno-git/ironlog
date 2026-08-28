@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<!-- スマホでも見やすいように画面幅に合わせる設定 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ボディチェック＆筋トレ管理アプリ</title>
+
+<style>
+  /* ==========================================================
+     全体の見た目（デザイン）に関する設定
+     ========================================================== */
+
+  /* box-sizing: border-box にすると、paddingやborderを含めて
+     要素の幅・高さを計算してくれるので、レイアウトが崩れにくくなる */
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    /* 日本語が読みやすいフォントを優先的に指定 */
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background-color: #f4f6f8;
+    color: #333;
+    margin: 0;
+    padding: 16px;
+    line-height: 1.6;
+  }
+
+  /* 画面の中身を真ん中に寄せて、幅を狭めに固定する */
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.5rem;
+    color: #2c3e50;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+
+  /* タブ切り替えボタン（ボディチェック／筋トレ記録）のエリア */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tab-button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #e2e6ea;
+    color: #555;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .tab-button.active {
+    background: #4a90e2;
+    color: #fff;
+  }
+
+  /* タブの中身（ボディチェックのフォーム＋一覧、筋トレのフォーム＋一覧） */
+  .tab-content {
+    display: none; /* 通常は隠しておく */
+  }
+
+  .tab-content.active {
+    display: block; /* activeが付いているタブだけ表示する */
+  }
+
+  /* カード風の白い箱。フォームや一覧をこの箱に入れて見やすくする */
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .card h2 {
+    font-size: 1.05rem;
+    margin-top: 0;
+    margin-bottom: 12px;
+    color: #2c3e50;
+  }
+
+  /* フォームの1行（ラベル＋入力欄）ごとの余白 */
+  .form-row {
+    margin-bottom: 12px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 4px;
+  }
+
+  input[type="date"],
+  input[type="number"],
+  input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #4a90e2;
+  }
+
+  /* 登録ボタン */
+  .submit-button {
+    width: 100%;
+    padding: 12px;
+    background: #4a90e2;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .submit-button:hover {
+    background: #3a7bc8;
+  }
+
+  /* 一覧（記録リスト）のスタイル */
+  .record-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .record-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+  }
+
+  .record-item:last-child {
+    border-bottom: none;
+  }
+
+  .record-info {
+    font-size: 0.95rem;
+  }
+
+  .record-date {
+    color: #999;
+    font-size: 0.8rem;
+    margin-right: 8px;
+  }
+
+  .record-main {
+    font-weight: bold;
+    color: #2c3e50;
+  }
+
+  .record-sub {
+    color: #666;
+    font-size: 0.9rem;
+  }
+
+  /* 削除ボタン（一覧の右側に表示する小さいボタン） */
+  .delete-button {
+    background: #f5f5f5;
+    color: #e74c3c;
+    border: 1px solid #e74c3c;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .delete-button:hover {
+    background: #e74c3c;
+    color: #fff;
+  }
+
+  /* 記録が1件もないときに表示するメッセージ */
+  .empty-message {
+    color: #aaa;
+    text-align: center;
+    padding: 20px 0;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>ボディチェック＆筋トレ管理アプリ</h1>
+  <p class="subtitle">体重・体脂肪率と筋トレ記録をブラウザだけで管理します</p>
+
+  <!-- タブ切り替えボタン -->
+  <div class="tabs">
+    <button class="tab-button active" id="tabButtonBody" onclick="switchTab('body')">ボディチェック</button>
+    <button class="tab-button" id="tabButtonTraining" onclick="switchTab('training')">筋トレ記録</button>
+  </div>
+
+  <!-- ===================== ボディチェック タブ ===================== -->
+  <div class="tab-content active" id="tabBody">
+
+    <!-- 入力フォーム -->
+    <div class="card">
+      <h2>ボディチェックを記録する</h2>
+      <form id="bodyForm">
+        <div class="form-row">
+          <label for="bodyDate">日付</label>
+          <input type="date" id="bodyDate" required>
+        </div>
+        <div class="form-row">
+          <label for="bodyWeight">体重 (kg)</label>
+          <input type="number" id="bodyWeight" step="0.1" min="0" placeholder="例: 65.5" required>
+        </div>
+        <div class="form-row">
+          <label for="bodyFat">体脂肪率 (%) ※任意</label>
+          <input type="number" id="bodyFat" step="0.1" min="0" max="100" placeholder="例: 18.0">
+        </div>
+        <button type="submit" class="submit-button">記録を追加</button>
+      </form>
+    </div>
+
+    <!-- 一覧表示 -->
+    <div class="card">
+      <h2>ボディチェック履歴</h2>
+      <ul class="record-list" id="bodyList"></ul>
+    </div>
+  </div>
+
+  <!-- ===================== 筋トレ記録 タブ ===================== -->
+  <div class="tab-content" id="tabTraining">
+
+    <!-- 入力フォーム -->
+    <div class="card">
+      <h2>筋トレ記録を追加する</h2>
+      <form id="trainingForm">
+        <div class="form-row">
+          <label for="trainingDate">日付</label>
+          <input type="date" id="trainingDate" required>
+        </div>
+        <div class="form-row">
+          <label for="trainingName">種目名</label>
+          <input type="text" id="trainingName" placeholder="例: ベンチプレス" required>
+        </div>
+        <div class="form-row">
+          <label for="trainingWeight">重量 (kg)</label>
+          <input type="number" id="trainingWeight" step="0.5" min="0" placeholder="例: 60" required>
+        </div>
+        <div class="form-row">
+          <label for="trainingSets">セット数</label>
+          <input type="number" id="trainingSets" step="1" min="1" placeholder="例: 3" required>
+        </div>
+        <div class="form-row">
+          <label for="trainingReps">回数（1セットあたり）</label>
+          <input type="number" id="trainingReps" step="1" min="1" placeholder="例: 10" required>
+        </div>
+        <button type="submit" class="submit-button">記録を追加</button>
+      </form>
+    </div>
+
+    <!-- 一覧表示 -->
+    <div class="card">
+      <h2>筋トレ履歴</h2>
+      <ul class="record-list" id="trainingList"></ul>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* ==========================================================
+     データの保存場所（localStorage）に関する設定
+     ----------------------------------------------------------
+     localStorageは「キー」と「値」のペアでデータを保存できる、
+     ブラウザに備わっている保存機能です。
+     値は文字列しか保存できないので、配列やオブジェクトは
+     JSON.stringify()で文字列に変換してから保存し、
+     読み込むときはJSON.parse()で元の形に戻します。
+     ========================================================== */
+
+  // localStorageに保存するときのキー名（他のサイトのデータと
+  // 混ざらないように、わかりやすい名前を付けておく）
+  const STORAGE_KEY_BODY = "bodyCheckRecords";
+  const STORAGE_KEY_TRAINING = "trainingRecords";
+
+  /**
+   * localStorageから記録を読み込む
+   * @param {string} key - 読み込むデータのキー名
+   * @returns {Array} 保存されている記録の配列（無ければ空配列）
+   */
+  function loadRecords(key) {
+    const raw = localStorage.getItem(key);
+    if (!raw) {
+      return []; // まだ何も保存されていない場合は空の配列を返す
+    }
+    return JSON.parse(raw);
+  }
+
+  /**
+   * 記録の配列をlocalStorageに保存する
+   * @param {string} key - 保存先のキー名
+   * @param {Array} records - 保存したい記録の配列
+   */
+  function saveRecords(key, records) {
+    localStorage.setItem(key, JSON.stringify(records));
+  }
+
+  /**
+   * 記録ごとに割り振るユニークなID（識別番号）を作る。
+   * 現在時刻＋ランダムな文字を組み合わせて、他の記録と
+   * かぶらないIDを作っている。
+   */
+  function createId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  /* ==========================================================
+     ボディチェック機能
+     ========================================================== */
+
+  // フォームや一覧表示エリアの要素を取得しておく
+  const bodyForm = document.getElementById("bodyForm");
+  const bodyList = document.getElementById("bodyList");
+
+  // 今日の日付を「YYYY-MM-DD」の形で入力欄の初期値にセットする
+  document.getElementById("bodyDate").value = new Date().toISOString().slice(0, 10);
+  document.getElementById("trainingDate").value = new Date().toISOString().slice(0, 10);
+
+  /**
+   * ボディチェックの一覧を画面に描画する（表示し直す）
+   */
+  function renderBodyList() {
+    // 記録を新しい日付順（降順）に並び替えて取得
+    const records = loadRecords(STORAGE_KEY_BODY).sort((a, b) => b.date.localeCompare(a.date));
+
+    // 一覧エリアを一旦空にする
+    bodyList.innerHTML = "";
+
+    // 記録が1件も無いときはメッセージを表示して終了
+    if (records.length === 0) {
+      bodyList.innerHTML = '<li class="empty-message">まだ記録がありません</li>';
+      return;
+    }
+
+    // 記録を1件ずつ<li>要素として追加していく
+    records.forEach((record) => {
+      const li = document.createElement("li");
+      li.className = "record-item";
+
+      // 体脂肪率は入力されていない場合があるので、その時は表示しない
+      const fatText = record.bodyFat !== "" && record.bodyFat !== null
+        ? `体脂肪率 ${record.bodyFat}%`
+        : "体脂肪率 未記録";
+
+      li.innerHTML = `
+        <div class="record-info">
+          <div><span class="record-date">${record.date}</span><span class="record-main">${record.weight} kg</span></div>
+          <div class="record-sub">${fatText}</div>
+        </div>
+        <button class="delete-button" onclick="deleteBodyRecord('${record.id}')">削除</button>
+      `;
+
+      bodyList.appendChild(li);
+    });
+  }
+
+  /**
+   * ボディチェックの記録を削除する
+   * @param {string} id - 削除したい記録のID
+   */
+  function deleteBodyRecord(id) {
+    // 削除前に確認ダイアログを出して、誤操作を防ぐ
+    if (!confirm("この記録を削除しますか？")) {
+      return;
+    }
+    const records = loadRecords(STORAGE_KEY_BODY);
+    // 削除対象のid以外を残した新しい配列を作って保存し直す
+    const remaining = records.filter((record) => record.id !== id);
+    saveRecords(STORAGE_KEY_BODY, remaining);
+    renderBodyList();
+  }
+
+  // フォームが送信されたとき（登録ボタンが押されたとき）の処理
+  bodyForm.addEventListener("submit", function (event) {
+    // ページ全体がリロードされてしまうデフォルト動作を止める
+    event.preventDefault();
+
+    // 入力欄から値を取得する
+    const date = document.getElementById("bodyDate").value;
+    const weight = document.getElementById("bodyWeight").value;
+    const bodyFat = document.getElementById("bodyFat").value;
+
+    // 新しい記録を1件分のオブジェクトとして作る
+    const newRecord = {
+      id: createId(),
+      date: date,
+      weight: Number(weight),
+      // 体脂肪率は未入力なら空文字のまま保存しておく
+      bodyFat: bodyFat === "" ? "" : Number(bodyFat),
+    };
+
+    // 既存の記録を読み込んで、新しい記録を追加してから保存
+    const records = loadRecords(STORAGE_KEY_BODY);
+    records.push(newRecord);
+    saveRecords(STORAGE_KEY_BODY, records);
+
+    // 一覧を再表示する
+    renderBodyList();
+
+    // フォームをリセットし、日付だけ今日に戻しておく
+    bodyForm.reset();
+    document.getElementById("bodyDate").value = new Date().toISOString().slice(0, 10);
+  });
+
+  /* ==========================================================
+     筋トレ記録機能
+     ========================================================== */
+
+  const trainingForm = document.getElementById("trainingForm");
+  const trainingList = document.getElementById("trainingList");
+
+  /**
+   * 筋トレ記録の一覧を画面に描画する
+   */
+  function renderTrainingList() {
+    // 新しい日付順（降順）に並び替える
+    const records = loadRecords(STORAGE_KEY_TRAINING).sort((a, b) => b.date.localeCompare(a.date));
+
+    trainingList.innerHTML = "";
+
+    if (records.length === 0) {
+      trainingList.innerHTML = '<li class="empty-message">まだ記録がありません</li>';
+      return;
+    }
+
+    records.forEach((record) => {
+      const li = document.createElement("li");
+      li.className = "record-item";
+
+      li.innerHTML = `
+        <div class="record-info">
+          <div><span class="record-date">${record.date}</span><span class="record-main">${record.exerciseName}</span></div>
+          <div class="record-sub">${record.weight} kg × ${record.sets} セット × ${record.reps} 回</div>
+        </div>
+        <button class="delete-button" onclick="deleteTrainingRecord('${record.id}')">削除</button>
+      `;
+
+      trainingList.appendChild(li);
+    });
+  }
+
+  /**
+   * 筋トレ記録を削除する
+   * @param {string} id - 削除したい記録のID
+   */
+  function deleteTrainingRecord(id) {
+    if (!confirm("この記録を削除しますか？")) {
+      return;
+    }
+    const records = loadRecords(STORAGE_KEY_TRAINING);
+    const remaining = records.filter((record) => record.id !== id);
+    saveRecords(STORAGE_KEY_TRAINING, remaining);
+    renderTrainingList();
+  }
+
+  trainingForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const date = document.getElementById("trainingDate").value;
+    const exerciseName = document.getElementById("trainingName").value;
+    const weight = document.getElementById("trainingWeight").value;
+    const sets = document.getElementById("trainingSets").value;
+    const reps = document.getElementById("trainingReps").value;
+
+    const newRecord = {
+      id: createId(),
+      date: date,
+      exerciseName: exerciseName,
+      weight: Number(weight),
+      sets: Number(sets),
+      reps: Number(reps),
+    };
+
+    const records = loadRecords(STORAGE_KEY_TRAINING);
+    records.push(newRecord);
+    saveRecords(STORAGE_KEY_TRAINING, records);
+
+    renderTrainingList();
+
+    trainingForm.reset();
+    document.getElementById("trainingDate").value = new Date().toISOString().slice(0, 10);
+  });
+
+  /* ==========================================================
+     タブ切り替え機能
+     ========================================================== */
+
+  /**
+   * タブを切り替える
+   * @param {string} tabName - "body" か "training" のどちらか
+   */
+  function switchTab(tabName) {
+    // いったん全てのタブボタン／中身から active クラスを外す
+    document.getElementById("tabButtonBody").classList.remove("active");
+    document.getElementById("tabButtonTraining").classList.remove("active");
+    document.getElementById("tabBody").classList.remove("active");
+    document.getElementById("tabTraining").classList.remove("active");
+
+    // 選ばれたタブにだけ active クラスを付け直す
+    if (tabName === "body") {
+      document.getElementById("tabButtonBody").classList.add("active");
+      document.getElementById("tabBody").classList.add("active");
+    } else {
+      document.getElementById("tabButtonTraining").classList.add("active");
+      document.getElementById("tabTraining").classList.add("active");
+    }
+  }
+
+  /* ==========================================================
+     初期表示
+     ----------------------------------------------------------
+     ページを開いたタイミングで、保存済みの記録を読み込んで
+     一覧に表示しておく
+     ========================================================== */
+  renderBodyList();
+  renderTrainingList();
+
+</script>
+
+</body>
+</html>
