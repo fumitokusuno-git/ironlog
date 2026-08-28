@@ -9,7 +9,36 @@
 <style>
   /* ==========================================================
      全体の見た目（デザイン）に関する設定
+     ----------------------------------------------------------
+     ジム(Fit24)のイメージに合わせて、ダーク背景×グリーンの
+     アクセントカラーを基本にしている。色はすべてCSS変数として
+     :root にまとめておき、あちこちのセレクタからは変数名
+     （例: var(--color-accent)）で参照する。こうすることで、
+     配色を変えたくなったときにここ1箇所を直すだけで済む。
      ========================================================== */
+
+  :root {
+    /* ネイティブの日付ピッカーや数値スピナーもダーク基調にする */
+    color-scheme: dark;
+
+    --color-bg: #1a1a1a;          /* ページ全体の背景 */
+    --color-surface: #212121;     /* カードの背景（背景より少し明るい） */
+    --color-surface-alt: #2a2a2a; /* 入力欄・ステッパーボタンの背景（カードより更に明るい） */
+    --color-border: #3a3a3a;
+
+    --color-text: #f5f5f5;        /* 通常の文字色（白に近い明るいグレー） */
+    --color-text-muted: #a8a8a8;  /* 日付や補足情報など、控えめな文字色 */
+
+    --color-accent: #4caf50;         /* ジムらしいグリーンのアクセントカラー */
+    --color-accent-hover: #5cbf60;   /* ボタンにマウスを乗せたとき：明るく */
+    --color-accent-active: #3d8b40;  /* ボタンを押したとき：暗くして押し込まれた感じを出す */
+    /* 緑の背景に白文字を乗せるとコントラストが低く読みにくいため、
+       緑背景の上の文字は濃色にして読みやすさを優先する */
+    --color-accent-text: #12261a;
+
+    --color-danger: #ff6b6b;        /* 削除ボタンなど、注意を促す赤 */
+    --color-danger-active: #e04b4b;
+  }
 
   /* box-sizing: border-box にすると、paddingやborderを含めて
      要素の幅・高さを計算してくれるので、レイアウトが崩れにくくなる */
@@ -20,8 +49,8 @@
   body {
     /* 日本語が読みやすいフォントを優先的に指定 */
     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
-    background-color: #f4f6f8;
-    color: #333;
+    background-color: var(--color-bg);
+    color: var(--color-text);
     margin: 0;
     padding: 16px;
     line-height: 1.6;
@@ -36,13 +65,13 @@
   h1 {
     text-align: center;
     font-size: 1.5rem;
-    color: #2c3e50;
+    color: var(--color-accent);
     margin-bottom: 4px;
   }
 
   .subtitle {
     text-align: center;
-    color: #888;
+    color: var(--color-text-muted);
     font-size: 0.85rem;
     margin-bottom: 20px;
   }
@@ -59,8 +88,8 @@
     padding: 12px;
     border: none;
     border-radius: 10px;
-    background: #e2e6ea;
-    color: #555;
+    background: var(--color-surface-alt);
+    color: var(--color-text-muted);
     font-size: 1rem;
     font-weight: bold;
     cursor: pointer;
@@ -68,8 +97,8 @@
   }
 
   .tab-button.active {
-    background: #4a90e2;
-    color: #fff;
+    background: var(--color-accent);
+    color: var(--color-accent-text);
   }
 
   /* タブの中身（ボディチェックのフォーム＋一覧、筋トレのフォーム＋一覧） */
@@ -81,20 +110,20 @@
     display: block; /* activeが付いているタブだけ表示する */
   }
 
-  /* カード風の白い箱。フォームや一覧をこの箱に入れて見やすくする */
+  /* カード風の箱。フォームや一覧をこの箱に入れて、背景から浮き上がらせる */
   .card {
-    background: #fff;
+    background: var(--color-surface);
     border-radius: 12px;
     padding: 16px;
     margin-bottom: 20px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   }
 
   .card h2 {
     font-size: 1.05rem;
     margin-top: 0;
     margin-bottom: 12px;
-    color: #2c3e50;
+    color: var(--color-accent);
   }
 
   /* フォームの1行（ラベル＋入力欄）ごとの余白 */
@@ -105,7 +134,7 @@
   label {
     display: block;
     font-size: 0.85rem;
-    color: #666;
+    color: var(--color-text-muted);
     margin-bottom: 4px;
   }
 
@@ -114,32 +143,43 @@
   input[type="text"] {
     width: 100%;
     padding: 10px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--color-border);
     border-radius: 8px;
+    background: var(--color-surface-alt);
+    color: var(--color-text);
     font-size: 1rem;
   }
 
   input:focus {
     outline: none;
-    border-color: #4a90e2;
+    border-color: var(--color-accent);
+    /* フォーカスが当たったことが分かりやすいように、うっすら緑の光彩を付ける */
+    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.3);
   }
 
   /* 登録ボタン */
   .submit-button {
     width: 100%;
     padding: 12px;
-    background: #4a90e2;
-    color: #fff;
+    background: var(--color-accent);
+    color: var(--color-accent-text);
     border: none;
     border-radius: 8px;
     font-size: 1rem;
     font-weight: bold;
     cursor: pointer;
     margin-top: 4px;
+    transition: background-color 0.15s, transform 0.1s;
   }
 
   .submit-button:hover {
-    background: #3a7bc8;
+    background: var(--color-accent-hover);
+  }
+
+  /* 押した瞬間に少し縮めて「押し込まれた」感触を出す */
+  .submit-button:active {
+    background: var(--color-accent-active);
+    transform: scale(0.98);
   }
 
   /* 一覧（記録リスト）のスタイル */
@@ -154,7 +194,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 12px 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--color-border);
   }
 
   .record-item:last-child {
@@ -166,44 +206,229 @@
   }
 
   .record-date {
-    color: #999;
+    color: var(--color-text-muted);
     font-size: 0.8rem;
     margin-right: 8px;
   }
 
   .record-main {
     font-weight: bold;
-    color: #2c3e50;
+    color: var(--color-text);
   }
 
   .record-sub {
-    color: #666;
+    color: var(--color-text-muted);
     font-size: 0.9rem;
   }
 
   /* 削除ボタン（一覧の右側に表示する小さいボタン） */
   .delete-button {
-    background: #f5f5f5;
-    color: #e74c3c;
-    border: 1px solid #e74c3c;
+    background: transparent;
+    color: var(--color-danger);
+    border: 1px solid var(--color-danger);
     border-radius: 6px;
     padding: 6px 10px;
     font-size: 0.8rem;
     cursor: pointer;
     white-space: nowrap;
+    transition: background-color 0.15s, transform 0.1s;
   }
 
   .delete-button:hover {
-    background: #e74c3c;
-    color: #fff;
+    background: var(--color-danger);
+    color: var(--color-bg);
+  }
+
+  .delete-button:active {
+    background: var(--color-danger-active);
+    color: var(--color-bg);
+    transform: scale(0.96);
   }
 
   /* 記録が1件もないときに表示するメッセージ */
   .empty-message {
-    color: #aaa;
+    color: var(--color-text-muted);
     text-align: center;
     padding: 20px 0;
     font-size: 0.9rem;
+  }
+
+  /* ==========================================================
+     種目選択（カテゴリ→部位→種目の段階的なボタン選択）用のスタイル
+     ========================================================== */
+
+  /* ボタンを横並びで折り返して並べるための入れ物 */
+  .picker-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* カテゴリ・部位・種目、それぞれの選択肢ボタン */
+  .picker-button {
+    padding: 10px 14px;
+    border: 1px solid var(--color-accent);
+    background: var(--color-surface-alt);
+    color: var(--color-accent);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .picker-button:hover {
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  .picker-button:active {
+    background: var(--color-accent-active);
+    color: var(--color-accent-text);
+  }
+
+  /* 「その他（自由入力）」ボタンは、点線にして他と区別する */
+  .picker-button.other {
+    border-style: dashed;
+    border-color: var(--color-text-muted);
+    color: var(--color-text-muted);
+  }
+
+  /* 「← 戻る」ボタン。リンクのような見た目にする */
+  .picker-back-button {
+    display: inline-block;
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 10px;
+  }
+
+  /* 現在どこを選んでいる途中かを示す文字（パンくずリスト） */
+  .picker-breadcrumb {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-bottom: 8px;
+  }
+
+  /* 種目が確定した後に表示する「選択済み」の箱 */
+  .picker-selected {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--color-surface-alt);
+    border-radius: 8px;
+    border-left: 4px solid var(--color-accent);
+    padding: 10px 12px;
+  }
+
+  .picker-selected .change-button {
+    background: none;
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* 「その他（自由入力）」を選んだときに出てくる入力欄まわり */
+  .custom-exercise-row input {
+    margin-bottom: 8px;
+  }
+
+  /* ==========================================================
+     数値ステッパー（－／＋ボタン付き入力）用のスタイル
+     ========================================================== */
+
+  /* －ボタン・入力欄・＋ボタンを横並びにする箱 */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ステッパー内の数値入力欄。中央寄せにして見やすくする */
+  .stepper-input {
+    flex: 1;
+    min-width: 0; /* flexアイテムが縮められるようにしておく */
+    text-align: center;
+    font-size: 1.1rem;
+  }
+
+  /* －／＋ボタン。スマホでも押しやすいよう大きめのタップ領域にする */
+  .stepper-btn {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--color-accent);
+    background: var(--color-surface-alt);
+    color: var(--color-accent);
+    border-radius: 10px;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, transform 0.1s;
+  }
+
+  .stepper-btn:hover {
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  .stepper-btn:active {
+    background: var(--color-accent-active);
+    color: var(--color-accent-text);
+    transform: scale(0.95);
+  }
+
+  /* ブラウザ標準の数値スピナー（上下矢印）は独自ボタンと重複するので消す */
+  .stepper-input::-webkit-outer-spin-button,
+  .stepper-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .stepper-input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  /* 重量の刻み幅切り替え／回数のクイック選択ボタンの共通レイアウト */
+  .step-size-selector,
+  .quick-select {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .step-size-button,
+  .quick-select-button {
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
+    color: var(--color-text-muted);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .quick-select-button:hover,
+  .step-size-button:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  /* 現在選ばれている刻み幅ボタンを、緑で強調表示する */
+  .step-size-button.active {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-text);
+    font-weight: bold;
   }
 </style>
 </head>
@@ -232,11 +457,19 @@
         </div>
         <div class="form-row">
           <label for="bodyWeight">体重 (kg)</label>
-          <input type="number" id="bodyWeight" step="0.1" min="0" placeholder="例: 65.5" required>
+          <div class="stepper">
+            <button type="button" class="stepper-btn minus" aria-label="体重を減らす">－</button>
+            <input type="number" id="bodyWeight" class="stepper-input" step="0.1" min="0" inputmode="decimal" placeholder="例: 65.5" required>
+            <button type="button" class="stepper-btn plus" aria-label="体重を増やす">＋</button>
+          </div>
         </div>
         <div class="form-row">
           <label for="bodyFat">体脂肪率 (%) ※任意</label>
-          <input type="number" id="bodyFat" step="0.1" min="0" max="100" placeholder="例: 18.0">
+          <div class="stepper">
+            <button type="button" class="stepper-btn minus" aria-label="体脂肪率を減らす">－</button>
+            <input type="number" id="bodyFat" class="stepper-input" step="0.1" min="0" max="100" inputmode="decimal" placeholder="例: 18.0">
+            <button type="button" class="stepper-btn plus" aria-label="体脂肪率を増やす">＋</button>
+          </div>
         </div>
         <button type="submit" class="submit-button">記録を追加</button>
       </form>
@@ -261,20 +494,46 @@
           <input type="date" id="trainingDate" required>
         </div>
         <div class="form-row">
-          <label for="trainingName">種目名</label>
-          <input type="text" id="trainingName" placeholder="例: ベンチプレス" required>
+          <label>種目</label>
+          <!-- ここにカテゴリ→部位→種目のボタンがJavaScriptで描画される -->
+          <div id="exercisePicker"></div>
         </div>
         <div class="form-row">
           <label for="trainingWeight">重量 (kg)</label>
-          <input type="number" id="trainingWeight" step="0.5" min="0" placeholder="例: 60" required>
+          <!-- 重量を増減させる刻み幅を切り替えるボタン。標準は2.5kg刻み -->
+          <div class="step-size-selector" data-target="trainingWeight">
+            <button type="button" class="step-size-button" data-value="1.25">1.25kg刻み</button>
+            <button type="button" class="step-size-button active" data-value="2.5">2.5kg刻み</button>
+            <button type="button" class="step-size-button" data-value="5">5kg刻み</button>
+          </div>
+          <div class="stepper">
+            <button type="button" class="stepper-btn minus" aria-label="重量を減らす">－</button>
+            <input type="number" id="trainingWeight" class="stepper-input" step="2.5" min="0" inputmode="decimal" placeholder="例: 60" required>
+            <button type="button" class="stepper-btn plus" aria-label="重量を増やす">＋</button>
+          </div>
         </div>
         <div class="form-row">
           <label for="trainingSets">セット数</label>
-          <input type="number" id="trainingSets" step="1" min="1" placeholder="例: 3" required>
+          <div class="stepper">
+            <button type="button" class="stepper-btn minus" aria-label="セット数を減らす">－</button>
+            <input type="number" id="trainingSets" class="stepper-input" step="1" min="1" inputmode="numeric" placeholder="例: 3" required>
+            <button type="button" class="stepper-btn plus" aria-label="セット数を増やす">＋</button>
+          </div>
         </div>
         <div class="form-row">
           <label for="trainingReps">回数（1セットあたり）</label>
-          <input type="number" id="trainingReps" step="1" min="1" placeholder="例: 10" required>
+          <!-- よく使う回数をワンタップで入力できるクイック選択ボタン -->
+          <div class="quick-select" data-target="trainingReps">
+            <button type="button" class="quick-select-button" data-value="8">8回</button>
+            <button type="button" class="quick-select-button" data-value="10">10回</button>
+            <button type="button" class="quick-select-button" data-value="12">12回</button>
+            <button type="button" class="quick-select-button" data-value="15">15回</button>
+          </div>
+          <div class="stepper">
+            <button type="button" class="stepper-btn minus" aria-label="回数を減らす">－</button>
+            <input type="number" id="trainingReps" class="stepper-input" step="1" min="1" inputmode="numeric" placeholder="例: 10" required>
+            <button type="button" class="stepper-btn plus" aria-label="回数を増やす">＋</button>
+          </div>
         </div>
         <button type="submit" class="submit-button">記録を追加</button>
       </form>
@@ -335,6 +594,96 @@
   function createId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
+
+  /* ==========================================================
+     数値ステッパー機能（－／＋ボタンで数値入力欄を増減させる）
+     ----------------------------------------------------------
+     体重・体脂肪率・重量・セット数・回数、すべての数値入力で
+     この共通処理を使い回している。
+     ========================================================== */
+
+  /**
+   * "1.25" のような数値の文字列から、小数点以下の桁数を数える。
+   * 例: "0.1" → 1桁、"1.25" → 2桁、"5" → 0桁
+   * この桁数に合わせて丸めることで、0.1+0.2のような
+   * 浮動小数点の計算誤差が表示されてしまうのを防ぐ。
+   */
+  function decimalPlacesOf(numberText) {
+    const parts = String(numberText).split(".");
+    return parts.length > 1 ? parts[1].length : 0;
+  }
+
+  /**
+   * 1つのステッパー（－／＋ボタン付き入力欄）を動かせるようにする。
+   * 増減の幅(step)・下限(min)・上限(max)は、入力欄自体が持っている
+   * HTMLの属性（input.step / input.min / input.max）をそのまま使う。
+   * こうすることで、後から刻み幅ボタンがinput.stepを書き換えるだけで
+   * 増減幅も自動的に追従する。
+   * @param {HTMLElement} wrapperEl - ".stepper" の要素
+   */
+  function initStepper(wrapperEl) {
+    const input = wrapperEl.querySelector(".stepper-input");
+    const minusButton = wrapperEl.querySelector(".stepper-btn.minus");
+    const plusButton = wrapperEl.querySelector(".stepper-btn.plus");
+
+    // direction には -1（減らす）か 1（増やす）を渡す
+    function adjust(direction) {
+      const step = parseFloat(input.step) || 1;
+      const decimals = decimalPlacesOf(input.step || "1");
+      const min = input.min !== "" ? parseFloat(input.min) : -Infinity;
+      const max = input.max !== "" ? parseFloat(input.max) : Infinity;
+
+      // 空欄の場合は0とみなしてから増減する
+      let current = parseFloat(input.value);
+      if (isNaN(current)) {
+        current = 0;
+      }
+
+      let next = current + direction * step;
+      next = Math.min(max, Math.max(min, next)); // 上限・下限の範囲に収める
+
+      input.value = Number(next.toFixed(decimals));
+    }
+
+    minusButton.addEventListener("click", () => adjust(-1));
+    plusButton.addEventListener("click", () => adjust(1));
+  }
+
+  // ページ内にあるすべてのステッパーをまとめて初期化する
+  document.querySelectorAll(".stepper").forEach(initStepper);
+
+  /**
+   * 重量の「刻み幅切り替え」ボタンを初期化する。
+   * ボタンを押すと、対応する入力欄のstep属性を書き換える。
+   * （増減幅はinitStepperがinput.stepを見て動くので、これだけでよい）
+   */
+  document.querySelectorAll(".step-size-selector").forEach((selector) => {
+    const targetInput = document.getElementById(selector.dataset.target);
+    const buttons = selector.querySelectorAll(".step-size-button");
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        // 選ばれたボタンだけに active クラスを付け直す
+        buttons.forEach((b) => b.classList.remove("active"));
+        button.classList.add("active");
+        targetInput.step = button.dataset.value;
+      });
+    });
+  });
+
+  /**
+   * 回数などの「クイック選択」ボタンを初期化する。
+   * ボタンを押すと、対応する入力欄にその値をそのままセットする。
+   */
+  document.querySelectorAll(".quick-select").forEach((selector) => {
+    const targetInput = document.getElementById(selector.dataset.target);
+
+    selector.querySelectorAll(".quick-select-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        targetInput.value = button.dataset.value;
+      });
+    });
+  });
 
   /* ==========================================================
      ボディチェック機能
@@ -435,6 +784,198 @@
   });
 
   /* ==========================================================
+     種目選択機能（カテゴリ → 部位 → 種目の順にボタンで絞り込む）
+     ----------------------------------------------------------
+     EXERCISE_DATA は「カテゴリ名 → 部位名 → 種目名の配列」という
+     3階層のオブジェクトになっている。
+     例: EXERCISE_DATA["筋トレマシン"]["上半身"] は種目名の配列。
+     ========================================================== */
+
+  const EXERCISE_DATA = {
+    "筋トレマシン": {
+      "上半身": ["MTSチェストプレス", "アシストディップチン", "ラットプルダウン", "ペクトラルフライ/リアデルトイド"],
+      "下半身": ["ヒップアブダクション", "ヒップアダクション", "レッグカール", "レッグエクステンション", "シーテッドレッグプレス"],
+      "体幹": ["アブドミナル", "トーソローテーション", "レッグレイズ", "45度バックエクステンション", "デクライン/アブドミナルベンチ", "アブコースター"],
+    },
+    "プレートロードマシン(HAMMER STRENGTH)": {
+      "上半身": ["PLワイドチェスト", "PLTバーロウ", "PLショルダープレス", "PLDYロウ"],
+      "下半身": ["PLリニアレッグプレス"],
+    },
+    "フリーウェイト": {
+      "上半身": ["デュアルアジャスタブルプーリー", "デュアルプルダウンロウ", "アジャストベンチ", "フラットベンチ", "アームカールベンチ"],
+      "下半身": ["スミスマシン", "パワーラック"],
+      "複合/その他": ["ダンベル"],
+    },
+  };
+
+  // 「その他」を選んだときに表示するボタンのラベル
+  const OTHER_LABEL = "その他（自由入力）";
+
+  // 今どこまで選んだかを覚えておくための変数（選択の途中経過）
+  let pickerCategory = null;       // 選択中のカテゴリ名
+  let pickerPart = null;           // 選択中の部位名
+  let selectedExerciseName = "";   // 最終的に確定した種目名（自由入力も含む）
+
+  // 種目選択のボタンを描画するための入れ物
+  const exercisePicker = document.getElementById("exercisePicker");
+
+  /**
+   * 現在の選択状況に応じて、種目選択エリアを描画し直す。
+   * 「カテゴリ未選択」「部位未選択」「種目未選択」「確定済み」の
+   * 4つの状態を順番にチェックして、それぞれに応じたボタンを出す。
+   */
+  function renderExercisePicker() {
+    exercisePicker.innerHTML = "";
+
+    // すでに種目が確定している場合は、確定内容と「変更する」ボタンだけ表示
+    if (selectedExerciseName) {
+      const box = document.createElement("div");
+      box.className = "picker-selected";
+      box.innerHTML = `
+        <span>${selectedExerciseName}</span>
+        <button type="button" class="change-button">変更する</button>
+      `;
+      box.querySelector(".change-button").addEventListener("click", resetPicker);
+      exercisePicker.appendChild(box);
+      return;
+    }
+
+    // まだカテゴリを選んでいない → カテゴリボタンを表示
+    if (!pickerCategory) {
+      appendPickerButtons(Object.keys(EXERCISE_DATA), (category) => {
+        pickerCategory = category;
+        renderExercisePicker();
+      });
+      return;
+    }
+
+    // カテゴリは選んだが部位をまだ選んでいない → 部位ボタンを表示
+    if (!pickerPart) {
+      exercisePicker.appendChild(createBackButton(() => {
+        pickerCategory = null;
+        renderExercisePicker();
+      }));
+      exercisePicker.appendChild(createBreadcrumb(pickerCategory));
+
+      const parts = Object.keys(EXERCISE_DATA[pickerCategory]);
+      appendPickerButtons(parts, (part) => {
+        pickerPart = part;
+        renderExercisePicker();
+      });
+      return;
+    }
+
+    // カテゴリ・部位ともに選択済み → 種目ボタン（＋その他）を表示
+    exercisePicker.appendChild(createBackButton(() => {
+      pickerPart = null;
+      renderExercisePicker();
+    }));
+    exercisePicker.appendChild(createBreadcrumb(`${pickerCategory} > ${pickerPart}`));
+
+    const exercises = EXERCISE_DATA[pickerCategory][pickerPart];
+    appendPickerButtons(exercises, (exercise) => {
+      selectedExerciseName = exercise;
+      renderExercisePicker();
+    }, true); // true = 一覧の最後に「その他（自由入力）」ボタンも付ける
+  }
+
+  /**
+   * ボタンを横並びで生成し、種目選択エリアに追加する。
+   * @param {string[]} labels - ボタンに表示する文字列の配列
+   * @param {(label: string) => void} onSelect - ボタンが押されたときの処理
+   * @param {boolean} includeOther - 末尾に「その他（自由入力）」ボタンを付けるか
+   */
+  function appendPickerButtons(labels, onSelect, includeOther) {
+    const wrap = document.createElement("div");
+    wrap.className = "picker-buttons";
+
+    labels.forEach((label) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "picker-button";
+      button.textContent = label;
+      button.addEventListener("click", () => onSelect(label));
+      wrap.appendChild(button);
+    });
+
+    if (includeOther) {
+      const otherButton = document.createElement("button");
+      otherButton.type = "button";
+      otherButton.className = "picker-button other";
+      otherButton.textContent = OTHER_LABEL;
+      otherButton.addEventListener("click", showCustomExerciseInput);
+      wrap.appendChild(otherButton);
+    }
+
+    exercisePicker.appendChild(wrap);
+  }
+
+  /**
+   * 「← 戻る」ボタンを作る共通処理
+   * @param {() => void} onClick - 押されたときの処理
+   */
+  function createBackButton(onClick) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "picker-back-button";
+    button.textContent = "← 戻る";
+    button.addEventListener("click", onClick);
+    return button;
+  }
+
+  /**
+   * 現在の選択経路（パンくずリスト）を表示する要素を作る
+   * @param {string} text - 表示したい文字列
+   */
+  function createBreadcrumb(text) {
+    const breadcrumb = document.createElement("div");
+    breadcrumb.className = "picker-breadcrumb";
+    breadcrumb.textContent = text;
+    return breadcrumb;
+  }
+
+  /**
+   * 「その他（自由入力）」ボタンが押されたときに、
+   * 種目名を自由に入力できるテキスト欄を表示する
+   */
+  function showCustomExerciseInput() {
+    exercisePicker.innerHTML = "";
+
+    // 自由入力からも種目一覧に戻れるようにしておく
+    exercisePicker.appendChild(createBackButton(() => {
+      renderExercisePicker();
+    }));
+
+    const row = document.createElement("div");
+    row.className = "custom-exercise-row";
+    row.innerHTML = `
+      <input type="text" id="customExerciseInput" placeholder="種目名を入力してください">
+      <button type="button" class="submit-button" id="customExerciseConfirm">この種目名で決定</button>
+    `;
+    exercisePicker.appendChild(row);
+
+    document.getElementById("customExerciseConfirm").addEventListener("click", () => {
+      const value = document.getElementById("customExerciseInput").value.trim();
+      if (!value) {
+        alert("種目名を入力してください");
+        return;
+      }
+      selectedExerciseName = value;
+      renderExercisePicker();
+    });
+  }
+
+  /**
+   * 種目選択を最初の状態（カテゴリ未選択）に戻す
+   */
+  function resetPicker() {
+    pickerCategory = null;
+    pickerPart = null;
+    selectedExerciseName = "";
+    renderExercisePicker();
+  }
+
+  /* ==========================================================
      筋トレ記録機能
      ========================================================== */
 
@@ -488,8 +1029,13 @@
   trainingForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
+    // 種目がまだ選ばれていない（ボタンで確定していない）場合は登録させない
+    if (!selectedExerciseName) {
+      alert("種目を選択してください");
+      return;
+    }
+
     const date = document.getElementById("trainingDate").value;
-    const exerciseName = document.getElementById("trainingName").value;
     const weight = document.getElementById("trainingWeight").value;
     const sets = document.getElementById("trainingSets").value;
     const reps = document.getElementById("trainingReps").value;
@@ -497,7 +1043,7 @@
     const newRecord = {
       id: createId(),
       date: date,
-      exerciseName: exerciseName,
+      exerciseName: selectedExerciseName,
       weight: Number(weight),
       sets: Number(sets),
       reps: Number(reps),
@@ -511,6 +1057,14 @@
 
     trainingForm.reset();
     document.getElementById("trainingDate").value = new Date().toISOString().slice(0, 10);
+    resetPicker(); // 種目選択も最初の状態に戻し、次の記録に備える
+
+    // 重量の刻み幅選択を標準の2.5kgに戻しておく
+    const trainingWeightInput = document.getElementById("trainingWeight");
+    trainingWeightInput.step = "2.5";
+    document.querySelectorAll('.step-size-selector[data-target="trainingWeight"] .step-size-button').forEach((button) => {
+      button.classList.toggle("active", button.dataset.value === "2.5");
+    });
   });
 
   /* ==========================================================
@@ -546,6 +1100,7 @@
      ========================================================== */
   renderBodyList();
   renderTrainingList();
+  renderExercisePicker();
 
 </script>
 
