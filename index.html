@@ -587,6 +587,70 @@
     border-color: var(--color-accent);
     color: var(--color-accent);
   }
+
+  /* AIによる写真・栄養判定ボタン。他のボタンより控えめな色にして、
+     「登録する」ボタンと間違えないようにしている */
+  .ai-judge-button {
+    width: 100%;
+    padding: 10px;
+    background: var(--color-surface-alt);
+    color: var(--color-accent);
+    border: 1px solid var(--color-accent);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+    margin-bottom: 4px;
+  }
+
+  .ai-judge-button:hover {
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  /* PFC(タンパク質・脂質・炭水化物)の入力欄を横に3つ並べるための箱 */
+  .pfc-input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .pfc-input-row .form-row {
+    flex: 1;
+  }
+
+  /* ==========================================================
+     PFCバランス比較チャート用のスタイル
+     ----------------------------------------------------------
+     外部のグラフライブラリを使わず、SVGをJavaScriptで組み立てて
+     描画している（アプリ全体を1ファイルで完結させるため）。
+     ========================================================== */
+
+  .pfc-chart-legend {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin-bottom: 8px;
+  }
+
+  .pfc-chart-legend-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .pfc-chart-note {
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    text-align: center;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
 </style>
 </head>
 <body>
@@ -679,7 +743,10 @@
         </div>
         <div class="stepper">
           <button type="button" class="stepper-btn minus" aria-label="重量を減らす">－</button>
-          <input type="number" id="trainingWeight" class="stepper-input" step="2.5" min="0" inputmode="decimal" placeholder="例: 60" required>
+          <!-- step="any"にして、履歴からの初期値(前回の重量)が刻み幅と
+               合わずブラウザにエラー扱いされることを防いでいる。
+               ボタンでの増減幅はdata-stepの方で管理する -->
+          <input type="number" id="trainingWeight" class="stepper-input" step="any" data-step="2.5" min="0" inputmode="decimal" placeholder="例: 60" required>
           <button type="button" class="stepper-btn plus" aria-label="重量を増やす">＋</button>
         </div>
       </div>
@@ -741,7 +808,10 @@
         <label for="mealCalories">想定カロリー (kcal)</label>
         <div class="stepper">
           <button type="button" class="stepper-btn minus" aria-label="カロリーを減らす">－</button>
-          <input type="number" id="mealCalories" class="stepper-input" step="50" min="0" inputmode="numeric" placeholder="例: 550" required>
+          <!-- step="1"にして、AIが判定した中途半端な数値(例:620kcal)でも
+               ブラウザのバリデーションで弾かれないようにしている。
+               ボタンでの増減幅は50kcalのままdata-stepで管理する -->
+          <input type="number" id="mealCalories" class="stepper-input" step="1" data-step="50" min="0" inputmode="numeric" placeholder="例: 550" required>
           <button type="button" class="stepper-btn plus" aria-label="カロリーを増やす">＋</button>
         </div>
       </div>
@@ -754,11 +824,55 @@
         <!-- 選んだ写真のプレビュー（保存前の確認用）。まだ何も選んでいなければ空 -->
         <img id="mealPhotoPreview" class="meal-photo-thumb" style="display:none;">
       </div>
+
+      <!-- 写真やここまで入力したテキストをAIに見せて、食事内容・カロリー・
+           PFCをまとめて自動入力するボタン。押した時だけAIに問い合わせる -->
+      <button type="button" class="ai-judge-button" id="mealAiJudgeButton">🤖 AIで栄養を判定する（写真 or 入力内容から）</button>
+      <div id="mealAiJudgeStatus"></div>
+
+      <div class="form-row">
+        <label>PFC（任意・栄養バランスグラフに使われます）</label>
+        <div class="pfc-input-row">
+          <div class="form-row">
+            <label for="mealProtein">タンパク質(g)</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn minus" aria-label="タンパク質を減らす">－</button>
+              <input type="number" id="mealProtein" class="stepper-input" step="1" min="0" inputmode="numeric" placeholder="例: 30">
+              <button type="button" class="stepper-btn plus" aria-label="タンパク質を増やす">＋</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="mealFat">脂質(g)</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn minus" aria-label="脂質を減らす">－</button>
+              <input type="number" id="mealFat" class="stepper-input" step="1" min="0" inputmode="numeric" placeholder="例: 15">
+              <button type="button" class="stepper-btn plus" aria-label="脂質を増やす">＋</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="mealCarb">炭水化物(g)</label>
+            <div class="stepper">
+              <button type="button" class="stepper-btn minus" aria-label="炭水化物を減らす">－</button>
+              <input type="number" id="mealCarb" class="stepper-input" step="1" min="0" inputmode="numeric" placeholder="例: 60">
+              <button type="button" class="stepper-btn plus" aria-label="炭水化物を増やす">＋</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <button type="submit" class="submit-button">この日の記録として追加</button>
     </form>
 
     <!-- この日（selectedDate）の食事記録だけを表示する -->
     <ul class="record-list" id="mealList" style="margin-top: 16px;"></ul>
+  </div>
+
+  <!-- ===================== 📊 PFCバランス ===================== -->
+  <!-- その日の食事記録から集計したP(タンパク質)F(脂質)C(炭水化物)の合計を、
+       成人男性の1日あたりの摂取目安と比べて表示するグラフ -->
+  <div class="card">
+    <h2>📊 PFCバランス（この日の合計）</h2>
+    <div id="pfcChartArea"></div>
   </div>
 
   <!-- ===================== 🌙 今日の振り返り（AIトレーナー） ===================== -->
@@ -900,8 +1014,10 @@
     renderBodyList();
     renderTrainingList();
     renderMealList();
+    renderPfcChart();
     renderCoachMessage("morning", morningAdviceArea);
     renderCoachMessage("evening", eveningReflectionArea);
+    prefillBodyFormFromHistory();
   }
 
   prevDayButton.addEventListener("click", () => goToDate(addDays(selectedDate, -1)));
@@ -946,8 +1062,14 @@
 
     // direction には -1（減らす）か 1（増やす）を渡す
     function adjust(direction) {
-      const step = parseFloat(input.step) || 1;
-      const decimals = decimalPlacesOf(input.step || "1");
+      // 増減の幅は、data-step属性があればそちらを優先する。
+      // （HTMLのstep属性は「入力として有効な値」のブラウザ側チェックにも
+      // 使われるため、AIの推定値や履歴からの初期値のように、必ずしも
+      // その刻みに合わない値を入れたい場合は、step属性はゆるく("any"など)
+      // しておき、data-stepの方だけでボタンの増減幅を管理している）
+      const stepSource = input.dataset.step || input.step;
+      const step = parseFloat(stepSource) || 1;
+      const decimals = decimalPlacesOf(stepSource || "1");
       const min = input.min !== "" ? parseFloat(input.min) : -Infinity;
       const max = input.max !== "" ? parseFloat(input.max) : Infinity;
 
@@ -984,7 +1106,9 @@
         // 選ばれたボタンだけに active クラスを付け直す
         buttons.forEach((b) => b.classList.remove("active"));
         button.classList.add("active");
-        targetInput.step = button.dataset.value;
+        // ボタンでの増減幅を切り替える(data-step)。
+        // 入力欄自体のstep属性("any")には触れない
+        targetInput.dataset.step = button.dataset.value;
       });
     });
   });
@@ -1052,6 +1176,22 @@
   }
 
   /**
+   * ボディチェックの入力欄(体重・体脂肪率)に、直近の記録の値を
+   * 初期値としてセットする。「前日」に限定せず、selectedDateより前で
+   * 一番新しい記録を使う（記録の無い日があっても使えるようにするため）。
+   * 記録が1件も無ければ、欄は空のままにする。
+   */
+  function prefillBodyFormFromHistory() {
+    const previous = loadRecords(STORAGE_KEY_BODY)
+      .filter((r) => r.date < selectedDate)
+      .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0];
+
+    document.getElementById("bodyWeight").value = previous ? previous.weight : "";
+    document.getElementById("bodyFat").value =
+      previous && previous.bodyFat !== "" && previous.bodyFat != null ? previous.bodyFat : "";
+  }
+
+  /**
    * ボディチェックの記録を削除する
    * @param {string} id - 削除したい記録のID
    */
@@ -1093,8 +1233,8 @@
     // 一覧を再表示する
     renderBodyList();
 
-    // フォームをリセットする
-    bodyForm.reset();
+    // フォームを、直近の記録（＝今回登録したもの以前の記録）の値に戻しておく
+    prefillBodyFormFromHistory();
   });
 
   /* ==========================================================
@@ -1189,6 +1329,8 @@
     const exercises = EXERCISE_DATA[pickerCategory][pickerPart];
     appendPickerButtons(exercises, (exercise) => {
       selectedExerciseName = exercise;
+      // その種目を直近やった時の重量・セット数・回数を初期値にしておく
+      prefillTrainingFromHistory(exercise);
       renderExercisePicker();
     }, true); // true = 一覧の最後に「その他（自由入力）」ボタンも付ける
   }
@@ -1275,8 +1417,30 @@
         return;
       }
       selectedExerciseName = value;
+      // その種目を直近やった時の重量・セット数・回数を初期値にしておく
+      prefillTrainingFromHistory(value);
       renderExercisePicker();
     });
+  }
+
+  /**
+   * 指定した種目名について、直近の記録(selectedDate以前で一番新しいもの)の
+   * 重量・セット数・回数を、入力欄の初期値としてセットする。
+   * 同じ日に既に記録していればそれを、無ければ前回やった日の記録を使う。
+   * 記録が1件も無ければ何もしない（空欄のまま）。
+   * @param {string} exerciseName
+   */
+  function prefillTrainingFromHistory(exerciseName) {
+    const previous = loadRecords(STORAGE_KEY_TRAINING)
+      .filter((r) => r.exerciseName === exerciseName && r.date <= selectedDate)
+      .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0];
+
+    if (!previous) {
+      return;
+    }
+    document.getElementById("trainingWeight").value = previous.weight;
+    document.getElementById("trainingSets").value = previous.sets;
+    document.getElementById("trainingReps").value = previous.reps;
   }
 
   /**
@@ -1380,7 +1544,7 @@
 
     // 重量の刻み幅選択を標準の2.5kgに戻しておく
     const trainingWeightInput = document.getElementById("trainingWeight");
-    trainingWeightInput.step = "2.5";
+    trainingWeightInput.dataset.step = "2.5";
     document.querySelectorAll('.step-size-selector[data-target="trainingWeight"] .step-size-button').forEach((button) => {
       button.classList.toggle("active", button.dataset.value === "2.5");
     });
@@ -1408,6 +1572,8 @@
   const mealList = document.getElementById("mealList");
   const mealPhotoInput = document.getElementById("mealPhotoInput");
   const mealPhotoPreview = document.getElementById("mealPhotoPreview");
+  const mealAiJudgeButton = document.getElementById("mealAiJudgeButton");
+  const mealAiJudgeStatus = document.getElementById("mealAiJudgeStatus");
 
   // フォームでこれから登録しようとしている写真（圧縮後のdata URL文字列）。
   // 写真を選んでいなければ null のまま
@@ -1466,6 +1632,100 @@
     });
   });
 
+  /* ==========================================================
+     AIによる食事の栄養判定（写真＋テキスト）
+     ----------------------------------------------------------
+     選んだ写真（あれば）と、「食べたもの」欄に書いてある文字を
+     ヒントとしてAIに渡し、食事内容・カロリー・PFC(g)をまとめて
+     推定してもらい、フォームに自動入力する。
+     結果は必ずJSON形式だけで返すようAIに指示し、受け取った文字列を
+     JSON.parseして扱いやすい形にしている。
+     ========================================================== */
+
+  const MEAL_AI_SYSTEM_PROMPT =
+    "あなたは栄養士です。ユーザーから渡された食事の写真や説明文をもとに、" +
+    "その食事の内容・想定カロリー・タンパク質(P)・脂質(F)・炭水化物(C)を推定してください。" +
+    "必ず次のJSON形式のみで回答し、それ以外の文章は一切含めないでください。\n" +
+    '{"content": "短い日本語の食事内容", "calories": 数値(kcal), "protein": 数値(g), "fat": 数値(g), "carb": 数値(g)}\n' +
+    "写真が無い場合はテキストの説明だけから推定してください。数値は目安で構いません。";
+
+  /**
+   * data URL形式の画像文字列(例: "data:image/jpeg;base64,....")から、
+   * Anthropic APIが求める画像ブロックの形に変換する
+   * @param {string} dataUrl
+   */
+  function dataUrlToImageBlock(dataUrl) {
+    const match = dataUrl.match(/^data:(.+);base64,(.*)$/);
+    if (!match) {
+      throw new Error("画像データの形式が不正です");
+    }
+    return {
+      type: "image",
+      source: { type: "base64", media_type: match[1], data: match[2] },
+    };
+  }
+
+  /**
+   * AIの返答文字列からJSON部分を取り出してパースする。
+   * AIがコードブロック(```json ... ```)で囲んで返すことがあるため、
+   * その記号を取り除いてからJSON.parseしている。
+   * @param {string} text - AIからの返答テキスト
+   */
+  function parseJsonFromAiResponse(text) {
+    const cleaned = text.replace(/```json/gi, "").replace(/```/g, "").trim();
+    return JSON.parse(cleaned);
+  }
+
+  /**
+   * 写真・テキストをAIに渡して、食事内容・カロリー・PFCを判定し、
+   * フォームの各欄に自動入力する
+   */
+  async function analyzeMealNutrition() {
+    const hintText = document.getElementById("mealContent").value.trim();
+
+    if (!pendingMealPhoto && !hintText) {
+      alert("写真を選ぶか、「食べたもの」に何か入力してから判定してください");
+      return;
+    }
+
+    mealAiJudgeStatus.innerHTML = '<div class="coach-status">判定中...（数秒かかります）</div>';
+
+    try {
+      // 写真があれば画像ブロックを、無ければテキストだけをAIに渡す
+      const contentBlocks = [];
+      if (pendingMealPhoto) {
+        contentBlocks.push(dataUrlToImageBlock(pendingMealPhoto));
+      }
+      contentBlocks.push({
+        type: "text",
+        text: hintText
+          ? `この食事について判定してください。参考のメモ: ${hintText}`
+          : "この食事について判定してください。",
+      });
+
+      const responseText = await callClaude(MEAL_AI_SYSTEM_PROMPT, contentBlocks, 300);
+      const parsed = parseJsonFromAiResponse(responseText);
+
+      document.getElementById("mealContent").value = parsed.content ?? hintText;
+      document.getElementById("mealCalories").value = Math.round(parsed.calories ?? 0);
+      document.getElementById("mealProtein").value = Math.round(parsed.protein ?? 0);
+      document.getElementById("mealFat").value = Math.round(parsed.fat ?? 0);
+      document.getElementById("mealCarb").value = Math.round(parsed.carb ?? 0);
+
+      mealAiJudgeStatus.innerHTML =
+        '<div class="coach-status">✓ AIの判定結果を反映しました（内容が違う場合は直接編集してください）</div>';
+    } catch (error) {
+      console.error(error);
+      mealAiJudgeStatus.innerHTML = "";
+      const errorDiv = document.createElement("div");
+      errorDiv.className = "coach-status error";
+      errorDiv.textContent = error.message;
+      mealAiJudgeStatus.appendChild(errorDiv);
+    }
+  }
+
+  mealAiJudgeButton.addEventListener("click", analyzeMealNutrition);
+
   /**
    * 食事記録の一覧を画面に描画する。
    * selectedDateと同じ日付の記録だけを、時間の早い順に表示する。
@@ -1491,10 +1751,16 @@
         ? `<img class="meal-photo-thumb" src="${record.photo}" alt="${record.mealType}の写真">`
         : "";
 
+      // P・F・Cが記録されている場合だけ、内訳を追加で表示する
+      const pfcHtml = (record.protein != null || record.fat != null || record.carb != null)
+        ? `<div class="record-sub">P: ${record.protein ?? "-"}g / F: ${record.fat ?? "-"}g / C: ${record.carb ?? "-"}g</div>`
+        : "";
+
       li.innerHTML = `
         <div class="record-info with-photo">
           <div><span class="record-time">${record.time}</span><span class="record-main">${record.mealType}</span></div>
           <div class="record-sub">${record.content}（約${record.calories} kcal）</div>
+          ${pfcHtml}
           ${photoHtml}
         </div>
         <button class="delete-button" onclick="deleteMealRecord('${record.id}')">削除</button>
@@ -1516,6 +1782,90 @@
     const remaining = records.filter((record) => record.id !== id);
     saveRecords(STORAGE_KEY_MEAL, remaining);
     renderMealList();
+    renderPfcChart();
+  }
+
+  /* ==========================================================
+     PFCバランス比較チャート
+     ----------------------------------------------------------
+     外部のグラフライブラリは使わず、SVGをJavaScriptで組み立てて
+     描画している。目安の数値は、厚生労働省「日本人の食事摂取基準
+     (2025年版)」の成人男性(30〜49歳、身体活動レベルふつう)の値。
+     脂質・炭水化物は範囲(%エネルギー)で示されているため、
+     グラフでは範囲の中央値を「目安」として使っている。
+     ========================================================== */
+
+  const PFC_TARGET = {
+    protein: 65,                  // 推奨量(g)
+    fatMin: 61, fatMax: 92,       // 目標量の範囲(g)（20〜30%エネルギー相当）
+    carbMin: 344, carbMax: 448,   // 目標量の範囲(g)（50〜65%エネルギー相当）
+  };
+  const PFC_TARGET_MID = {
+    protein: PFC_TARGET.protein,
+    fat: Math.round((PFC_TARGET.fatMin + PFC_TARGET.fatMax) / 2),
+    carb: Math.round((PFC_TARGET.carbMin + PFC_TARGET.carbMax) / 2),
+  };
+
+  const pfcChartArea = document.getElementById("pfcChartArea");
+
+  /**
+   * その日(selectedDate)の食事記録からP・F・Cの合計を計算し、
+   * 成人男性の目安と比較する棒グラフ(SVG)を描画する
+   */
+  function renderPfcChart() {
+    const mealRecords = loadRecords(STORAGE_KEY_MEAL).filter((r) => r.date === selectedDate);
+
+    // 未記録(null)の項目は0として合計する
+    const totals = mealRecords.reduce((sum, r) => {
+      sum.protein += r.protein || 0;
+      sum.fat += r.fat || 0;
+      sum.carb += r.carb || 0;
+      return sum;
+    }, { protein: 0, fat: 0, carb: 0 });
+
+    const items = [
+      { label: "タンパク質", actual: totals.protein, target: PFC_TARGET_MID.protein },
+      { label: "脂質", actual: totals.fat, target: PFC_TARGET_MID.fat },
+      { label: "炭水化物", actual: totals.carb, target: PFC_TARGET_MID.carb },
+    ];
+
+    // バーの長さの基準にする最大値。実績・目安のどちらより大きい値に、
+    // 少し余裕(15%)を持たせておく
+    const maxValue = Math.max(...items.map((i) => Math.max(i.actual, i.target)), 1) * 1.15;
+
+    const barHeight = 22;
+    const rowHeight = 54;
+    const chartWidth = 220; // バー部分の描画幅（SVGの座標上の単位）
+
+    let svgRows = "";
+    items.forEach((item, index) => {
+      const y = index * rowHeight;
+      const actualBarWidth = Math.max(0, (item.actual / maxValue) * chartWidth);
+      const targetBarWidth = Math.max(0, (item.target / maxValue) * chartWidth);
+
+      svgRows += `
+        <text x="0" y="${y + 14}" style="fill: var(--color-text); font-size: 13px; font-weight: bold;">${item.label}</text>
+        <rect x="0" y="${y + 18}" width="${targetBarWidth}" height="${barHeight}" rx="4" style="fill: var(--color-border);"></rect>
+        <rect x="0" y="${y + 18}" width="${actualBarWidth}" height="${barHeight}" rx="4" style="fill: var(--color-accent);"></rect>
+        <text x="${chartWidth + 10}" y="${y + 18 + barHeight / 2 + 4}" style="fill: var(--color-text-muted); font-size: 12px;">${item.actual}g / 目安${item.target}g</text>
+      `;
+    });
+
+    const svgHeight = items.length * rowHeight;
+
+    pfcChartArea.innerHTML = `
+      <div class="pfc-chart-legend">
+        <span><span class="pfc-chart-legend-swatch" style="background: var(--color-accent);"></span>この日の合計</span>
+        <span><span class="pfc-chart-legend-swatch" style="background: var(--color-border);"></span>成人男性の目安</span>
+      </div>
+      <svg viewBox="0 0 ${chartWidth + 130} ${svgHeight}" style="width: 100%; height: auto;" role="img" aria-label="PFCバランスの比較グラフ">
+        ${svgRows}
+      </svg>
+      <p class="pfc-chart-note">
+        目安は厚生労働省「日本人の食事摂取基準(2025年版)」成人男性(30〜49歳・身体活動レベルふつう)の中央値です。<br>
+        タンパク質 推奨量${PFC_TARGET.protein}g／脂質 目標量${PFC_TARGET.fatMin}〜${PFC_TARGET.fatMax}g／炭水化物 目標量${PFC_TARGET.carbMin}〜${PFC_TARGET.carbMax}g
+      </p>
+    `;
   }
 
   mealForm.addEventListener("submit", function (event) {
@@ -1526,6 +1876,12 @@
     const content = document.getElementById("mealContent").value.trim();
     const calories = document.getElementById("mealCalories").value;
 
+    // PFCは任意項目。空欄なら null のまま保存し、
+    // 「未記録」として扱う（グラフの集計では0として扱う）
+    const proteinValue = document.getElementById("mealProtein").value;
+    const fatValue = document.getElementById("mealFat").value;
+    const carbValue = document.getElementById("mealCarb").value;
+
     const newRecord = {
       id: createId(),
       date: selectedDate,
@@ -1533,6 +1889,9 @@
       time: time,
       content: content,
       calories: Number(calories),
+      protein: proteinValue === "" ? null : Number(proteinValue),
+      fat: fatValue === "" ? null : Number(fatValue),
+      carb: carbValue === "" ? null : Number(carbValue),
       // 写真を選んでいなければ null のまま保存する
       photo: pendingMealPhoto,
     };
@@ -1542,12 +1901,14 @@
     saveRecords(STORAGE_KEY_MEAL, records);
 
     renderMealList();
+    renderPfcChart();
 
     // フォームと写真プレビューをリセットして、次の入力に備える
     mealForm.reset();
     pendingMealPhoto = null;
     mealPhotoPreview.style.display = "none";
     mealPhotoPreview.src = "";
+    mealAiJudgeStatus.innerHTML = "";
     // 時間欄は今の時刻に戻しておく（次の食事もすぐ入力できるように）
     document.getElementById("mealTime").value = new Date().toTimeString().slice(0, 5);
   });
@@ -1624,10 +1985,12 @@
   /**
    * Anthropic(Claude)のAPIに直接問い合わせて、返答の文章だけを返す。
    * @param {string} systemPrompt - AIの役割・話し方を指定する指示文
-   * @param {string} userMessage - AIに渡す記録データ（本文）
+   * @param {string|Array} userContent - AIに渡す内容。文章(string)だけの
+   *   場合と、写真判定のように文章＋画像を組み合わせた配列の場合がある
+   * @param {number} [maxTokens=300] - 返答の最大の長さ
    * @returns {Promise<string>} AIからの返答テキスト
    */
-  async function callClaude(systemPrompt, userMessage) {
+  async function callClaude(systemPrompt, userContent, maxTokens = 300) {
     const apiKey = loadApiKey();
     if (!apiKey) {
       throw new Error("APIキーが設定されていません。上の「⚙ 設定」からAPIキーを入力してください。");
@@ -1646,9 +2009,9 @@
       },
       body: JSON.stringify({
         model: AI_MODEL,
-        max_tokens: 300,
+        max_tokens: maxTokens,
         system: systemPrompt,
-        messages: [{ role: "user", content: userMessage }],
+        messages: [{ role: "user", content: userContent }],
       }),
     });
 
@@ -1806,9 +2169,11 @@
   renderBodyList();
   renderTrainingList();
   renderMealList();
+  renderPfcChart();
   renderExercisePicker();
   renderCoachMessage("morning", morningAdviceArea);
   renderCoachMessage("evening", eveningReflectionArea);
+  prefillBodyFormFromHistory();
 
 </script>
 
