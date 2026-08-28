@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <!-- スマホでも見やすいように画面幅に合わせる設定 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ボディチェック＆筋トレ管理アプリ</title>
+<title>IRONLOG</title>
 
 <style>
   /* ==========================================================
@@ -38,6 +38,26 @@
 
     --color-danger: #ff6b6b;        /* 削除ボタンなど、注意を促す赤 */
     --color-danger-active: #e04b4b;
+
+    /* ==========================================================
+       タイポグラフィ（文字サイズ）の共通ルール
+       ----------------------------------------------------------
+       これまで場所ごとに0.8rem, 0.85rem, 0.9rem...とバラバラの値を
+       直接書いていたため、統一感に欠けていた。ここで「役割ごとの
+       サイズ」を8段階に決めておき、以降はどのセレクタも直接数値を
+       書かず、必ずこの変数を参照する。サイズを見直したくなったら
+       ここを直すだけで全体に反映される。
+       ========================================================== */
+    --font-size-xs: 0.75rem;    /* 注意書き・出典など、一番小さい補足文字 */
+    --font-size-sm: 0.85rem;    /* ラベル、メタ情報、控えめな小さいボタン */
+    --font-size-base: 0.95rem;  /* 一覧の記録内容など、本文の基本サイズ */
+    --font-size-md: 1rem;       /* 入力欄、主要ボタン（「登録する」など） */
+    --font-size-lg: 1.1rem;     /* 強調したい数値（ステッパーの数字など） */
+    --font-size-xl: 1.2rem;     /* カードの見出し(h2)、日付の見出し */
+    --font-size-icon: 1.4rem;   /* 丸いアイコンボタンの記号（‹ › － ＋） */
+    --font-size-2xl: 1.6rem;    /* ページ全体のタイトル(h1) */
+
+    --font-weight-bold: 700;
   }
 
   /* box-sizing: border-box にすると、paddingやborderを含めて
@@ -64,7 +84,7 @@
 
   h1 {
     text-align: center;
-    font-size: 1.5rem;
+    font-size: var(--font-size-2xl);
     color: var(--color-accent);
     margin-bottom: 4px;
   }
@@ -72,7 +92,7 @@
   .subtitle {
     text-align: center;
     color: var(--color-text-muted);
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
     margin-bottom: 20px;
   }
 
@@ -96,7 +116,7 @@
     background: var(--color-surface-alt);
     color: var(--color-accent);
     border-radius: 50%;
-    font-size: 1.3rem;
+    font-size: var(--font-size-icon);
     line-height: 1;
     cursor: pointer;
     transition: background-color 0.15s, color 0.15s, transform 0.1s;
@@ -120,8 +140,8 @@
   }
 
   .day-nav-weekday {
-    font-weight: bold;
-    font-size: 1.05rem;
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-xl);
     margin-bottom: 4px;
   }
 
@@ -132,7 +152,7 @@
     border: 1px solid var(--color-border);
     border-radius: 8px;
     padding: 4px 8px;
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
   }
 
   /* カード風の箱。フォームや一覧をこの箱に入れて、背景から浮き上がらせる */
@@ -145,7 +165,7 @@
   }
 
   .card h2 {
-    font-size: 1.05rem;
+    font-size: var(--font-size-xl);
     margin-top: 0;
     margin-bottom: 12px;
     color: var(--color-accent);
@@ -158,7 +178,7 @@
 
   label {
     display: block;
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     margin-bottom: 4px;
   }
@@ -172,7 +192,7 @@
     border-radius: 8px;
     background: var(--color-surface-alt);
     color: var(--color-text);
-    font-size: 1rem;
+    font-size: var(--font-size-md);
   }
 
   input:focus {
@@ -190,8 +210,8 @@
     color: var(--color-accent-text);
     border: none;
     border-radius: 8px;
-    font-size: 1rem;
-    font-weight: bold;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
     cursor: pointer;
     margin-top: 4px;
     transition: background-color 0.15s, transform 0.1s;
@@ -227,17 +247,17 @@
   }
 
   .record-info {
-    font-size: 0.95rem;
+    font-size: var(--font-size-base);
   }
 
   .record-main {
-    font-weight: bold;
+    font-weight: var(--font-weight-bold);
     color: var(--color-text);
   }
 
   .record-sub {
     color: var(--color-text-muted);
-    font-size: 0.9rem;
+    font-size: var(--font-size-base);
   }
 
   /* 削除ボタン（一覧の右側に表示する小さいボタン） */
@@ -247,7 +267,7 @@
     border: 1px solid var(--color-danger);
     border-radius: 6px;
     padding: 6px 10px;
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     cursor: pointer;
     white-space: nowrap;
     transition: background-color 0.15s, transform 0.1s;
@@ -269,7 +289,7 @@
     color: var(--color-text-muted);
     text-align: center;
     padding: 20px 0;
-    font-size: 0.9rem;
+    font-size: var(--font-size-base);
   }
 
   /* ==========================================================
@@ -290,7 +310,7 @@
     background: var(--color-surface-alt);
     color: var(--color-accent);
     border-radius: 8px;
-    font-size: 0.9rem;
+    font-size: var(--font-size-base);
     cursor: pointer;
     transition: background-color 0.15s, color 0.15s;
   }
@@ -318,7 +338,7 @@
     background: none;
     border: none;
     color: var(--color-text-muted);
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
     text-decoration: underline;
     cursor: pointer;
     padding: 0;
@@ -327,7 +347,7 @@
 
   /* 現在どこを選んでいる途中かを示す文字（パンくずリスト） */
   .picker-breadcrumb {
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     margin-bottom: 8px;
   }
@@ -349,7 +369,7 @@
     color: var(--color-accent);
     border-radius: 6px;
     padding: 5px 10px;
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     cursor: pointer;
     white-space: nowrap;
   }
@@ -375,7 +395,7 @@
     flex: 1;
     min-width: 0; /* flexアイテムが縮められるようにしておく */
     text-align: center;
-    font-size: 1.1rem;
+    font-size: var(--font-size-lg);
   }
 
   /* －／＋ボタン。スマホでも押しやすいよう大きめのタップ領域にする */
@@ -387,7 +407,7 @@
     background: var(--color-surface-alt);
     color: var(--color-accent);
     border-radius: 10px;
-    font-size: 1.4rem;
+    font-size: var(--font-size-icon);
     line-height: 1;
     cursor: pointer;
     transition: background-color 0.15s, color 0.15s, transform 0.1s;
@@ -432,7 +452,7 @@
     background: var(--color-surface-alt);
     color: var(--color-text-muted);
     border-radius: 8px;
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
     cursor: pointer;
   }
 
@@ -447,7 +467,7 @@
     background: var(--color-accent);
     border-color: var(--color-accent);
     color: var(--color-accent-text);
-    font-weight: bold;
+    font-weight: var(--font-weight-bold);
   }
 
   /* ==========================================================
@@ -461,7 +481,7 @@
     border-radius: 8px;
     background: var(--color-surface-alt);
     color: var(--color-text);
-    font-size: 1rem;
+    font-size: var(--font-size-md);
     font-family: inherit;
     resize: vertical;
     min-height: 64px;
@@ -482,7 +502,7 @@
     border-radius: 8px;
     background: var(--color-surface-alt);
     color: var(--color-text-muted);
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
   }
 
   /* 選択した写真、または記録に保存済みの写真を表示するサムネイル */
@@ -505,43 +525,131 @@
   /* 食事記録の一覧に表示する「時間」の文字。控えめな色にしておく */
   .record-time {
     color: var(--color-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     margin-right: 8px;
   }
 
   /* ==========================================================
-     設定（APIキー入力）用のスタイル
+     設定画面用のスタイル
      ----------------------------------------------------------
-     <details><summary>というHTML標準の「開閉できる箱」を使っている。
-     普段は閉じておいて、必要な時だけ開いてキーを入力できるようにする。
+     画面下部の「⚙ 設定」ボタンで開く、全画面オーバーレイ。
+     普段は display:none で隠しておき、.open クラスが付いたときだけ
+     画面全体を覆うパネルとして表示する。
      ========================================================== */
 
-  .settings-details {
-    margin-bottom: 20px;
-  }
-
-  .settings-details summary {
-    cursor: pointer;
+  .settings-open-button {
+    display: block;
+    width: 100%;
+    margin: 8px 0 32px;
+    padding: 14px;
+    background: transparent;
     color: var(--color-text-muted);
-    font-size: 0.85rem;
-    padding: 4px 0;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    font-size: var(--font-size-base);
+    cursor: pointer;
   }
 
-  .settings-details[open] summary {
-    color: var(--color-accent);
-    margin-bottom: 10px;
+  .settings-open-button:hover {
+    color: var(--color-text);
+    border-color: var(--color-text-muted);
+  }
+
+  .settings-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--color-bg);
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+  .settings-screen.open {
+    display: block;
+  }
+
+  .settings-screen-inner {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+  }
+
+  .settings-screen-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .settings-screen-header h2 {
+    font-size: var(--font-size-2xl);
+  }
+
+  .settings-close-button {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--font-size-xl);
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .settings-section {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 20px;
+  }
+
+  .settings-section h3 {
+    font-size: var(--font-size-lg);
+    margin-bottom: 14px;
+  }
+
+  .settings-toggle-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    font-size: var(--font-size-base);
+    line-height: 1.5;
+  }
+
+  .settings-toggle-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    accent-color: var(--color-accent);
+    margin-top: 2px;
+  }
+
+  .settings-reset-button {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px;
+    background: transparent;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-size: var(--font-size-sm);
+    cursor: pointer;
   }
 
   .settings-note {
     color: var(--color-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     margin-top: 8px;
     line-height: 1.5;
   }
 
   .settings-saved-badge {
     color: var(--color-accent);
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     margin-left: 8px;
   }
 
@@ -549,13 +657,23 @@
      AIトレーナー機能用のスタイル
      ========================================================== */
 
+  /* AIトレーナーの目印アイコン（心拍が会話の吹き出しに変わる意匠）。
+     見出し(h2)の文字と同じ高さで拡大縮小するようem単位にし、
+     色はcurrentColorでh2のaccentカラーをそのまま引き継ぐ */
+  .ai-trainer-icon {
+    width: 1.1em;
+    height: 1.1em;
+    vertical-align: -0.15em;
+    margin-right: 6px;
+  }
+
   /* AIからのメッセージを表示する吹き出し風の箱 */
   .coach-message-box {
     background: var(--color-surface-alt);
     border-left: 4px solid var(--color-accent);
     border-radius: 8px;
     padding: 12px 14px;
-    font-size: 0.95rem;
+    font-size: var(--font-size-base);
     white-space: pre-wrap; /* AIの返答内の改行をそのまま反映させる */
     margin-top: 10px;
   }
@@ -563,7 +681,7 @@
   /* 「考え中...」やエラー表示などの、状態を示す小さな文字 */
   .coach-status {
     color: var(--color-text-muted);
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
     margin-top: 10px;
   }
 
@@ -578,7 +696,7 @@
     color: var(--color-text-muted);
     border-radius: 6px;
     padding: 6px 10px;
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     cursor: pointer;
     margin-top: 8px;
   }
@@ -597,8 +715,8 @@
     color: var(--color-accent);
     border: 1px solid var(--color-accent);
     border-radius: 8px;
-    font-size: 0.9rem;
-    font-weight: bold;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
     cursor: pointer;
     margin-top: 8px;
     margin-bottom: 4px;
@@ -609,14 +727,19 @@
     color: var(--color-accent-text);
   }
 
-  /* PFC(タンパク質・脂質・炭水化物)の入力欄を横に3つ並べるための箱 */
+  /* PFC(タンパク質・脂質・炭水化物)の入力欄を並べるための箱。
+     ステッパーは－／＋ボタンだけで既に96px近く必要なため、3つを
+     無理に横一列にすると、特にスマホ幅では数値入力欄がつぶれてしまう。
+     flex-wrapで、幅が足りない時は自動的に2列→1列と折り返す。 */
   .pfc-input-row {
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 8px 16px;
   }
 
   .pfc-input-row .form-row {
-    flex: 1;
+    flex: 1 1 140px;
+    min-width: 140px;
   }
 
   /* ==========================================================
@@ -630,7 +753,7 @@
     display: flex;
     gap: 16px;
     justify-content: center;
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     margin-bottom: 8px;
   }
@@ -646,7 +769,7 @@
 
   .pfc-chart-note {
     color: var(--color-text-muted);
-    font-size: 0.75rem;
+    font-size: var(--font-size-xs);
     text-align: center;
     margin-top: 8px;
     line-height: 1.6;
@@ -656,25 +779,8 @@
 <body>
 
 <div class="container">
-  <h1>ボディチェック＆筋トレ管理アプリ</h1>
-  <p class="subtitle">1日1ページの記録帳として、体重・体脂肪率と筋トレ記録をまとめて管理します</p>
-
-  <!-- ===================== 設定（APIキー） ===================== -->
-  <!-- AIトレーナー機能を使うには、Anthropic(Claude)のAPIキーが必要。
-       ここで1回入力すれば、ブラウザに保存されて次回から不要になる -->
-  <details class="settings-details" id="settingsDetails">
-    <summary>⚙ 設定（AIトレーナー用のAPIキー）</summary>
-    <div class="form-row">
-      <label for="apiKeyInput">Anthropic APIキー</label>
-      <input type="password" id="apiKeyInput" placeholder="sk-ant-... を入力">
-    </div>
-    <button type="button" class="submit-button" id="apiKeySaveButton">保存する</button>
-    <span class="settings-saved-badge" id="apiKeySavedBadge" style="display:none;">✓ 保存済み</span>
-    <p class="settings-note">
-      APIキーはこのブラウザ内（localStorage）だけに保存され、外部には送信されません（AIへの問い合わせ時のみ、Anthropicのサーバーに送られます）。
-      キーはコンソール等から見えてしまうため、今のところ自分専用の利用にとどめてください。
-    </p>
-  </details>
+  <h1>IRONLOG</h1>
+  <p class="subtitle">体重・食事・筋トレ。積み上げた記録が、そのまま鍛錬の証になる。</p>
 
   <!-- ===================== 日付ナビゲーション ===================== -->
   <!-- ここで選ばれている日付（selectedDate）が、下のボディチェック・
@@ -692,7 +798,7 @@
   <!-- 直近7日間のボディチェック・筋トレ記録をAIに渡して、
        今日気をつけるとよいことを一言もらう -->
   <div class="card">
-    <h2>🌅 朝のアドバイス</h2>
+    <h2><svg class="ai-trainer-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4,26 12,26 16,14 20,34 24,20 28,26 31,26"/><rect x="29" y="15" width="15" height="11" rx="4"/><path d="M34 26 L34 31 L39 26"/></svg>朝のアドバイス</h2>
     <button type="button" class="submit-button" id="morningAdviceButton">アドバイスをもらう</button>
     <div id="morningAdviceArea"></div>
   </div>
@@ -827,7 +933,7 @@
 
       <!-- 写真やここまで入力したテキストをAIに見せて、食事内容・カロリー・
            PFCをまとめて自動入力するボタン。押した時だけAIに問い合わせる -->
-      <button type="button" class="ai-judge-button" id="mealAiJudgeButton">🤖 AIで栄養を判定する（写真 or 入力内容から）</button>
+      <button type="button" class="ai-judge-button" id="mealAiJudgeButton"><svg class="ai-trainer-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 L6 6 L14 6"/><path d="M34 6 L42 6 L42 14"/><path d="M6 34 L6 42 L14 42"/><path d="M42 34 L42 42 L34 42"/><polyline points="10,24 17,24 20,17 24,31 28,24 32,24 38,24"/></svg>AIで栄養を判定する（写真 or 入力内容から）</button>
       <div id="mealAiJudgeStatus"></div>
 
       <div class="form-row">
@@ -871,7 +977,7 @@
   <!-- その日の食事記録から集計したP(タンパク質)F(脂質)C(炭水化物)の合計を、
        成人男性の1日あたりの摂取目安と比べて表示するグラフ -->
   <div class="card">
-    <h2>📊 PFCバランス（この日の合計）</h2>
+    <h2><svg class="ai-trainer-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" y1="34" x2="42" y2="34"/><line x1="10" y1="34" x2="10" y2="20"/><line x1="24" y1="34" x2="24" y2="12"/><line x1="38" y1="34" x2="38" y2="26"/><polyline points="10,20 17,24 24,12 31,18 38,26"/></svg>PFCバランス（この日の合計）</h2>
     <div id="pfcChartArea"></div>
   </div>
 
@@ -879,11 +985,76 @@
   <!-- その日1日分の記録(ボディチェック・筋トレ・食事)をAIに渡して、
        その日を振り返る一言をもらう。もらった一言はその日の記録として保存される -->
   <div class="card">
-    <h2>🌙 今日の振り返り</h2>
+    <h2><svg class="ai-trainer-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4,26 12,26 16,14 20,34 24,20 28,26 31,26"/><rect x="29" y="15" width="15" height="11" rx="4"/><path d="M34 26 L34 31 L39 26"/></svg>今日の振り返り</h2>
     <button type="button" class="submit-button" id="eveningReflectionButton">振り返りをもらう</button>
     <div id="eveningReflectionArea"></div>
   </div>
 
+  <!-- ===================== ⚙ 設定を開くボタン ===================== -->
+  <button type="button" class="settings-open-button" id="settingsOpenButton">⚙ 設定</button>
+
+</div>
+
+<!-- ===================== 設定画面（全画面オーバーレイ） ===================== -->
+<!-- 普段は隠れていて、上の「⚙ 設定」ボタンを押したときだけ画面全体に表示される -->
+<div class="settings-screen" id="settingsScreen">
+  <div class="settings-screen-inner">
+    <div class="settings-screen-header">
+      <h2>⚙ 設定</h2>
+      <button type="button" class="settings-close-button" id="settingsCloseButton" aria-label="設定を閉じる">×</button>
+    </div>
+
+    <!-- ---- APIキー ---- -->
+    <!-- AIトレーナー機能を使うには、Anthropic(Claude)のAPIキーが必要。
+         ここで1回入力すれば、ブラウザに保存されて次回から不要になる -->
+    <section class="settings-section">
+      <h3>AIトレーナー用 APIキー</h3>
+      <div class="form-row">
+        <label for="apiKeyInput">Anthropic APIキー</label>
+        <input type="password" id="apiKeyInput" placeholder="sk-ant-... を入力">
+      </div>
+      <button type="button" class="submit-button" id="apiKeySaveButton">保存する</button>
+      <span class="settings-saved-badge" id="apiKeySavedBadge" style="display:none;">✓ 保存済み</span>
+      <p class="settings-note">
+        APIキーはこのブラウザ内（localStorage）だけに保存され、外部には送信されません（AIへの問い合わせ時のみ、Anthropicのサーバーに送られます）。
+        キーはコンソール等から見えてしまうため、今のところ自分専用の利用にとどめてください。
+      </p>
+    </section>
+
+    <!-- ---- 初期値の自動入力 ---- -->
+    <section class="settings-section">
+      <h3>初期値の自動入力</h3>
+      <label class="settings-toggle-row">
+        <input type="checkbox" id="autoFillToggle">
+        <span>ボディチェック・筋トレの入力欄に、直近の記録を初期値として自動入力する</span>
+      </label>
+      <p class="settings-note">
+        オフにすると、日付を移動したときや種目を選んだときに、入力欄は空欄のままになります。
+      </p>
+    </section>
+
+    <!-- ---- PFCバランスの目安値 ---- -->
+    <section class="settings-section">
+      <h3>PFCバランスの目安値（1日あたり）</h3>
+      <div class="form-row">
+        <label for="pfcTargetProtein">タンパク質 (g)</label>
+        <input type="number" id="pfcTargetProtein" min="1" step="1" inputmode="numeric">
+      </div>
+      <div class="form-row">
+        <label for="pfcTargetFat">脂質 (g)</label>
+        <input type="number" id="pfcTargetFat" min="1" step="1" inputmode="numeric">
+      </div>
+      <div class="form-row">
+        <label for="pfcTargetCarb">炭水化物 (g)</label>
+        <input type="number" id="pfcTargetCarb" min="1" step="1" inputmode="numeric">
+      </div>
+      <button type="button" class="submit-button" id="pfcTargetSaveButton">この目安値を保存する</button>
+      <button type="button" class="settings-reset-button" id="pfcTargetResetButton">厚生労働省の基準値に戻す</button>
+      <p class="settings-note">
+        初期値は厚生労働省「日本人の食事摂取基準（2025年版）」成人男性(30〜49歳・身体活動レベルふつう)の値です。自分の目標に合わせて変更できます。
+      </p>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -908,6 +1079,18 @@
   const STORAGE_KEY_TRAINING = "trainingRecords";
   const STORAGE_KEY_MEAL = "mealRecords";
   const STORAGE_KEY_COACH = "coachMessages";
+  const STORAGE_KEY_AUTO_FILL = "autoFillEnabled";
+  const STORAGE_KEY_PFC_TARGET = "pfcTargetOverride";
+
+  /**
+   * 「直近の記録を初期値として自動入力する」設定がONかどうかを返す。
+   * まだ一度も設定していない場合（localStorageに値がない場合）は、
+   * デフォルトでON（自動入力する）にしておく。
+   */
+  function isAutoFillEnabled() {
+    const stored = localStorage.getItem(STORAGE_KEY_AUTO_FILL);
+    return stored === null ? true : stored === "true";
+  }
   // APIキーを保存しておくlocalStorageのキー名
   const STORAGE_KEY_API_KEY = "anthropicApiKey";
 
@@ -1182,6 +1365,13 @@
    * 記録が1件も無ければ、欄は空のままにする。
    */
   function prefillBodyFormFromHistory() {
+    // 設定で自動入力がOFFにされている場合は、常に空欄にしておく
+    if (!isAutoFillEnabled()) {
+      document.getElementById("bodyWeight").value = "";
+      document.getElementById("bodyFat").value = "";
+      return;
+    }
+
     const previous = loadRecords(STORAGE_KEY_BODY)
       .filter((r) => r.date < selectedDate)
       .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0];
@@ -1431,11 +1621,22 @@
    * @param {string} exerciseName
    */
   function prefillTrainingFromHistory(exerciseName) {
+    // 設定で自動入力がOFFにされている場合は、常に空欄にしておく
+    if (!isAutoFillEnabled()) {
+      document.getElementById("trainingWeight").value = "";
+      document.getElementById("trainingSets").value = "";
+      document.getElementById("trainingReps").value = "";
+      return;
+    }
+
     const previous = loadRecords(STORAGE_KEY_TRAINING)
       .filter((r) => r.exerciseName === exerciseName && r.date <= selectedDate)
       .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0];
 
     if (!previous) {
+      document.getElementById("trainingWeight").value = "";
+      document.getElementById("trainingSets").value = "";
+      document.getElementById("trainingReps").value = "";
       return;
     }
     document.getElementById("trainingWeight").value = previous.weight;
@@ -1800,11 +2001,35 @@
     fatMin: 61, fatMax: 92,       // 目標量の範囲(g)（20〜30%エネルギー相当）
     carbMin: 344, carbMax: 448,   // 目標量の範囲(g)（50〜65%エネルギー相当）
   };
-  const PFC_TARGET_MID = {
+  // 上の公式の範囲から、初期値としての中央値を計算しておく
+  const PFC_TARGET_DEFAULT_MID = {
     protein: PFC_TARGET.protein,
     fat: Math.round((PFC_TARGET.fatMin + PFC_TARGET.fatMax) / 2),
     carb: Math.round((PFC_TARGET.carbMin + PFC_TARGET.carbMax) / 2),
   };
+
+  /**
+   * 実際にグラフで使う目安値を返す。
+   * 設定画面で自分用の目安値が保存されていればそれを使い、
+   * 保存されていなければ厚生労働省の基準値（の中央値）を使う。
+   */
+  function loadPfcTargetMid() {
+    const raw = localStorage.getItem(STORAGE_KEY_PFC_TARGET);
+    if (!raw) {
+      return { ...PFC_TARGET_DEFAULT_MID };
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      return {
+        protein: Number(parsed.protein) || PFC_TARGET_DEFAULT_MID.protein,
+        fat: Number(parsed.fat) || PFC_TARGET_DEFAULT_MID.fat,
+        carb: Number(parsed.carb) || PFC_TARGET_DEFAULT_MID.carb,
+      };
+    } catch (error) {
+      // 保存されている内容が壊れている場合は、公式の基準値にフォールバックする
+      return { ...PFC_TARGET_DEFAULT_MID };
+    }
+  }
 
   const pfcChartArea = document.getElementById("pfcChartArea");
 
@@ -1823,10 +2048,11 @@
       return sum;
     }, { protein: 0, fat: 0, carb: 0 });
 
+    const pfcTargetMid = loadPfcTargetMid();
     const items = [
-      { label: "タンパク質", actual: totals.protein, target: PFC_TARGET_MID.protein },
-      { label: "脂質", actual: totals.fat, target: PFC_TARGET_MID.fat },
-      { label: "炭水化物", actual: totals.carb, target: PFC_TARGET_MID.carb },
+      { label: "タンパク質", actual: totals.protein, target: pfcTargetMid.protein },
+      { label: "脂質", actual: totals.fat, target: pfcTargetMid.fat },
+      { label: "炭水化物", actual: totals.carb, target: pfcTargetMid.carb },
     ];
 
     // バーの長さの基準にする最大値。実績・目安のどちらより大きい値に、
@@ -1837,6 +2063,15 @@
     const rowHeight = 54;
     const chartWidth = 220; // バー部分の描画幅（SVGの座標上の単位）
 
+    // ここだけ例外的にfont-sizeをpx指定にしている。SVGはviewBoxで
+    // 独自の座標系を持っており、rem(ページ全体の文字サイズ基準)ではなく
+    // このグラフ自身の座標単位(chartWidthなどと同じ物差し)に合わせる
+    // 必要があるため。
+    // 目安バーの太さ(高さ)は、実績バーの70%にする。理由は下記コメントの通り
+    const targetBarHeight = Math.round(barHeight * 0.7);
+    // 実績バーの高さの中央に、目安バーが来るように上下の余白を調整する
+    const targetBarYOffset = (barHeight - targetBarHeight) / 2;
+
     let svgRows = "";
     items.forEach((item, index) => {
       const y = index * rowHeight;
@@ -1845,9 +2080,14 @@
 
       svgRows += `
         <text x="0" y="${y + 14}" style="fill: var(--color-text); font-size: 13px; font-weight: bold;">${item.label}</text>
-        <rect x="0" y="${y + 18}" width="${targetBarWidth}" height="${barHeight}" rx="4" style="fill: var(--color-border);"></rect>
+        <!-- 実績バー(緑・太め)を先に描き、目安バー(グレー・細め)を
+             その上に重ねて描いている。細い方を後(上)に描くことで、
+             実績が目安と同じくらい、または目安を超えていても、
+             目安バーが実績バーに完全に隠れず、細い帯として
+             常に見えるようにしている -->
         <rect x="0" y="${y + 18}" width="${actualBarWidth}" height="${barHeight}" rx="4" style="fill: var(--color-accent);"></rect>
-        <text x="${chartWidth + 10}" y="${y + 18 + barHeight / 2 + 4}" style="fill: var(--color-text-muted); font-size: 12px;">${item.actual}g / 目安${item.target}g</text>
+        <rect x="0" y="${y + 18 + targetBarYOffset}" width="${targetBarWidth}" height="${targetBarHeight}" rx="3" style="fill: var(--color-border); opacity: 0.95;"></rect>
+        <text x="${chartWidth + 10}" y="${y + 18 + barHeight / 2 + 4}" style="font-size: 12px;"><tspan style="fill: var(--color-accent); font-weight: bold;">${item.actual}g</tspan><tspan style="fill: var(--color-text-muted);"> / 目安${item.target}g</tspan></text>
       `;
     });
 
@@ -1862,8 +2102,12 @@
         ${svgRows}
       </svg>
       <p class="pfc-chart-note">
-        目安は厚生労働省「日本人の食事摂取基準(2025年版)」成人男性(30〜49歳・身体活動レベルふつう)の中央値です。<br>
-        タンパク質 推奨量${PFC_TARGET.protein}g／脂質 目標量${PFC_TARGET.fatMin}〜${PFC_TARGET.fatMax}g／炭水化物 目標量${PFC_TARGET.carbMin}〜${PFC_TARGET.carbMax}g
+        ${
+          localStorage.getItem(STORAGE_KEY_PFC_TARGET)
+            ? "目安は設定画面で保存した自分用の値です（⚙ 設定から変更できます）。"
+            : "目安は厚生労働省「日本人の食事摂取基準(2025年版)」成人男性(30〜49歳・身体活動レベルふつう)の中央値です。"
+        }<br>
+        タンパク質 推奨量${PFC_TARGET.protein}g／脂質 目標量${PFC_TARGET.fatMin}〜${PFC_TARGET.fatMax}g／炭水化物 目標量${PFC_TARGET.carbMin}〜${PFC_TARGET.carbMax}g（厚生労働省の基準値）
       </p>
     `;
   }
@@ -1946,6 +2190,75 @@
     localStorage.setItem(STORAGE_KEY_API_KEY, value);
     apiKeyInput.value = "";
     refreshApiKeyBadge();
+  });
+
+  /* ==========================================================
+     設定画面（全画面オーバーレイ）の開閉と、
+     「初期値の自動入力」「PFCバランスの目安値」の設定
+     ----------------------------------------------------------
+     画面下部の「⚙ 設定」ボタンを押すと、この画面が全画面に表示される。
+     開いたタイミングで、APIキーの保存状況・自動入力のON/OFF・
+     PFC目安値の各入力欄を、現在保存されている値に合わせて更新する。
+     ========================================================== */
+
+  const settingsScreen = document.getElementById("settingsScreen");
+  const settingsOpenButton = document.getElementById("settingsOpenButton");
+  const settingsCloseButton = document.getElementById("settingsCloseButton");
+  const autoFillToggle = document.getElementById("autoFillToggle");
+  const pfcTargetProteinInput = document.getElementById("pfcTargetProtein");
+  const pfcTargetFatInput = document.getElementById("pfcTargetFat");
+  const pfcTargetCarbInput = document.getElementById("pfcTargetCarb");
+  const pfcTargetSaveButton = document.getElementById("pfcTargetSaveButton");
+  const pfcTargetResetButton = document.getElementById("pfcTargetResetButton");
+
+  /**
+   * PFC目安値の入力欄に、現在保存されている値（未保存なら公式の基準値）を反映する
+   */
+  function refreshPfcTargetInputs() {
+    const mid = loadPfcTargetMid();
+    pfcTargetProteinInput.value = mid.protein;
+    pfcTargetFatInput.value = mid.fat;
+    pfcTargetCarbInput.value = mid.carb;
+  }
+
+  /**
+   * 設定画面を開く。開くたびに、各項目を最新の保存内容で表示し直す
+   */
+  function openSettingsScreen() {
+    refreshApiKeyBadge();
+    autoFillToggle.checked = isAutoFillEnabled();
+    refreshPfcTargetInputs();
+    settingsScreen.classList.add("open");
+  }
+
+  function closeSettingsScreen() {
+    settingsScreen.classList.remove("open");
+  }
+
+  settingsOpenButton.addEventListener("click", openSettingsScreen);
+  settingsCloseButton.addEventListener("click", closeSettingsScreen);
+
+  autoFillToggle.addEventListener("change", () => {
+    localStorage.setItem(STORAGE_KEY_AUTO_FILL, autoFillToggle.checked ? "true" : "false");
+  });
+
+  pfcTargetSaveButton.addEventListener("click", () => {
+    const protein = Number(pfcTargetProteinInput.value);
+    const fat = Number(pfcTargetFatInput.value);
+    const carb = Number(pfcTargetCarbInput.value);
+    if (!(protein > 0) || !(fat > 0) || !(carb > 0)) {
+      alert("すべての項目に0より大きい数値を入力してください");
+      return;
+    }
+    localStorage.setItem(STORAGE_KEY_PFC_TARGET, JSON.stringify({ protein, fat, carb }));
+    renderPfcChart();
+    alert("PFCの目安値を保存しました");
+  });
+
+  pfcTargetResetButton.addEventListener("click", () => {
+    localStorage.removeItem(STORAGE_KEY_PFC_TARGET);
+    refreshPfcTargetInputs();
+    renderPfcChart();
   });
 
   /* ==========================================================
