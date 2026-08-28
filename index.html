@@ -3,8 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <!-- スマホでも見やすいように画面幅に合わせる設定 -->
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>IRONLOG</title>
+
+<!-- ==========================================================
+     PWA（iPhoneのホーム画面に追加できるアプリ）化のための設定
+     ----------------------------------------------------------
+     manifest.json：アプリ名・アイコン・起動時の見た目をブラウザに伝える
+     ファイル。主にAndroid/Chrome向け。
+     apple-* のmetaタグ：iOSのSafariは manifest.json だけでは
+     ホーム画面アイコンやステータスバーの見た目を認識しないため、
+     iOS向けに個別のタグでも同じ内容を伝えている。
+     ========================================================== -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a1a1a">
+
+<!-- iOSのSafari向け：ホーム画面に追加したときアプリらしく全画面表示にする -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IRONLOG">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
 
 <style>
   /* ==========================================================
@@ -2488,6 +2507,26 @@
   renderCoachMessage("evening", eveningReflectionArea);
   prefillBodyFormFromHistory();
 
+</script>
+
+<!-- ==========================================================
+     サービスワーカー登録
+     ----------------------------------------------------------
+     ホーム画面に追加したとき、電波が弱い場所でもアプリ本体（見た目）
+     だけは開けるようにするための仕組みを登録する。file://で直接
+     開いた場合（サーバー経由でない場合）はservice workerが使えない
+     ため、その場合は何もしない（エラーにはしない）。
+     ========================================================== -->
+<script>
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    // このscriptタグは</body>直前にあるため、DOMの読み込みは既に
+    // 完了している。window の load イベント待ちにすると、環境によっては
+    // イベントを取りこぼして登録が実行されないことがあるため、
+    // ここで直接登録する。
+    navigator.serviceWorker.register("sw.js").catch((error) => {
+      console.error("Service Workerの登録に失敗しました:", error);
+    });
+  }
 </script>
 
 </body>
